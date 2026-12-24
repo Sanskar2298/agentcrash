@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-crashlab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crashlab}
+      POSTGRES_DB: ${POSTGRES_DB:-crashlab}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crashlab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    command: sh -c "alembic upgrade head && uvicorn api:app --host 0.0.0.0 --port 8000"
+    environment:
+      API_KEY: ${API_KEY:?API_KEY must be set in .env or environment}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://crashlab:crashlab@postgres:5432/crashlab}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      MODEL: ${MODEL:-ollama:llama3.2}
+      MAX_REPEAT: ${MAX_REPEAT:-10}
+      MAX_SCENARIOS_PER_RUN: ${MAX_SCENARIOS_PER_RUN:-30}
+      JOB_TIMEOUT_SECONDS: ${JOB_TIMEOUT_SECONDS:-90}
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: rq worker crashlab --url ${REDIS_URL:-redis://redis:6379/0}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://crashlab:crashlab@postgres:5432/crashlab}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      MODEL: ${MODEL:-ollama:llama3.2}
+      JOB_TIMEOUT_SECONDS: ${JOB_TIMEOUT_SECONDS:-90}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      replicas: ${WORKER_REPLICAS:-2}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started

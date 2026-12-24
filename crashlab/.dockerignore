@@ -1,0 +1,9 @@
+.venv/
+.env
+.git/
+results/
+baseline/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
