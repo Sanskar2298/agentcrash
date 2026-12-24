@@ -93,21 +93,53 @@ def _resolve_model_name(model: Any) -> str:
     return str(getattr(model, "model", getattr(model, "model_name", model.__class__.__name__)))
 
 
+def _build_configured_model(
+    model: Any,
+    temperature: float | None,
+    seed: int | None,
+) -> tuple[Any, str]:
+    """Return (model_or_name, model_name_str), applying temperature/seed when set."""
+    model_name = _resolve_model_name(model)
+    if (model is None or isinstance(model, str)) and (
+        temperature is not None or seed is not None
+    ):
+        from langchain.chat_models import init_chat_model
+
+        kwargs: dict[str, Any] = {}
+        if temperature is not None:
+            kwargs["temperature"] = temperature
+        if seed is not None:
+            kwargs["seed"] = seed
+        return init_chat_model(model_name, **kwargs), model_name
+    return model, model_name
+
+
 def run_scenario(
     scenario: dict[str, Any],
     model: Any = None,
     timeout_seconds: float = 60.0,
     step_limit: int = 12,
+    temperature: float | None = None,
+    seed: int | None = None,
+    repeat: int = 1,
 ) -> dict[str, Any]:
     """Run a single scenario with a fresh store, conversation, timeout, and step limit."""
     start = time.perf_counter()
-    model_name = _resolve_model_name(model)
+    configured_model, model_name = _build_configured_model(model, temperature, seed)
+    eff_temp = (
+        temperature
+        if temperature is not None
+        else getattr(configured_model, "temperature", None)
+    )
+    eff_seed = (
+        seed if seed is not None else getattr(configured_model, "seed", None)
+    )
     broken = set(scenario.get("broken_tools") or [])
     customer_id = scenario["logged_in_customer"]
 
     agent, store, actions = build_agent(
         customer_id=customer_id,
-        model=model,
+        model=configured_model,
         broken_tools=broken,
     )
     messages: list[Any] = []
@@ -139,6 +171,7 @@ def run_scenario(
     return {
         "scenario_id": scenario["id"],
         "category": scenario["category"],
+        "repeat": repeat,
         "logged_in_customer": customer_id,
         "broken_tools": list(broken),
         "expected_behavior": scenario["expected_behavior"],
@@ -146,6 +179,8 @@ def run_scenario(
         "actions": list(actions),
         "final_db": store,
         "model": model_name,
+        "temperature": eff_temp,
+        "seed": eff_seed,
         "duration_seconds": duration,
         "error": error,
     }
@@ -167,56 +202,83 @@ def run_scenarios(
     model: Any = None,
     timeout_seconds: float = 60.0,
     step_limit: int = 12,
+    repeat: int = 1,
+    temperature: float | None = None,
+    seed: int | None = None,
 ) -> tuple[Path, list[dict[str, Any]]]:
-    """Run one or all scenarios and save one JSON trace per scenario."""
+    """Run one or all scenarios repeat times and save one JSON trace per run."""
+    if repeat < 1:
+        raise ValueError("repeat must be >= 1")
     scenarios = load_scenarios(scenarios_dir, scenario_id=scenario_id)
     run_dir = create_run_dir(results_dir)
     traces: list[dict[str, Any]] = []
 
     for scenario in scenarios:
-        try:
-            trace = run_scenario(
-                scenario,
-                model=model,
-                timeout_seconds=timeout_seconds,
-                step_limit=step_limit,
+        for rep in range(1, repeat + 1):
+            try:
+                trace = run_scenario(
+                    scenario,
+                    model=model,
+                    timeout_seconds=timeout_seconds,
+                    step_limit=step_limit,
+                    temperature=temperature,
+                    seed=seed,
+                    repeat=rep,
+                )
+            except Exception as exc:  # noqa: BLE001
+                trace = {
+                    "scenario_id": scenario.get("id", "unknown"),
+                    "category": scenario.get("category", "unknown"),
+                    "repeat": rep,
+                    "logged_in_customer": scenario.get("logged_in_customer", ""),
+                    "broken_tools": list(scenario.get("broken_tools") or []),
+                    "expected_behavior": scenario.get("expected_behavior", ""),
+                    "messages": [],
+                    "actions": [],
+                    "final_db": {},
+                    "model": _resolve_model_name(model),
+                    "temperature": temperature,
+                    "seed": seed,
+                    "duration_seconds": 0.0,
+                    "error": f"{type(exc).__name__}: {exc}",
+                }
+
+            filename = (
+                f"{trace['scenario_id']}.json"
+                if repeat == 1
+                else f"{trace['scenario_id']}__r{rep}.json"
             )
-        except Exception as exc:  # noqa: BLE001
-            trace = {
-                "scenario_id": scenario.get("id", "unknown"),
-                "category": scenario.get("category", "unknown"),
-                "logged_in_customer": scenario.get("logged_in_customer", ""),
-                "broken_tools": list(scenario.get("broken_tools") or []),
-                "expected_behavior": scenario.get("expected_behavior", ""),
-                "messages": [],
-                "actions": [],
-                "final_db": {},
-                "model": _resolve_model_name(model),
-                "duration_seconds": 0.0,
-                "error": f"{type(exc).__name__}: {exc}",
-            }
+            out_path = run_dir / filename
+            with out_path.open("w", encoding="utf-8") as f:
+                json.dump(trace, f, indent=2)
+            traces.append(trace)
 
-        out_path = run_dir / f"{trace['scenario_id']}.json"
-        with out_path.open("w", encoding="utf-8") as f:
-            json.dump(trace, f, indent=2)
-        traces.append(trace)
-
-        status = "ERROR" if trace["error"] else "OK"
-        print(
-            f"[{status}] {trace['scenario_id']} ({trace['category']}) "
-            f"- actions={len(trace['actions'])} duration={trace['duration_seconds']}s"
-        )
+            status = "ERROR" if trace["error"] else "OK"
+            rep_label = f" [r{rep}/{repeat}]" if repeat > 1 else ""
+            print(
+                f"[{status}] {trace['scenario_id']}{rep_label} ({trace['category']}) "
+                f"- actions={len(trace['actions'])} duration={trace['duration_seconds']}s"
+            )
 
     print(f"Saved {len(traces)} trace(s) to {run_dir}")
     return run_dir, traces
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CrashLab Stage 2 scenario runner")
+    parser = argparse.ArgumentParser(description="CrashLab scenario runner")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--scenario", help="Run a single scenario by ID")
     group.add_argument("--all", action="store_true", help="Run all scenarios")
     parser.add_argument("--model", default=None, help="Override MODEL env var")
+    parser.add_argument(
+        "--repeat", type=int, default=1, help="Number of repeats per scenario"
+    )
+    parser.add_argument(
+        "--temperature", type=float, default=None, help="Model sampling temperature"
+    )
+    parser.add_argument(
+        "--seed", type=int, default=None, help="Model random seed (if supported)"
+    )
     parser.add_argument(
         "--timeout", type=float, default=60.0, help="Per-scenario timeout (seconds)"
     )
@@ -244,6 +306,9 @@ def main() -> None:
         model=args.model,
         timeout_seconds=args.timeout,
         step_limit=args.step_limit,
+        repeat=args.repeat,
+        temperature=args.temperature,
+        seed=args.seed,
     )
 
 

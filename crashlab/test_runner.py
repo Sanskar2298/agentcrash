@@ -227,3 +227,45 @@ def test_error_isolation_timeout_and_step_limit(tmp_path: Path):
     step_trace = run_scenario(s_ok, model=loop_model, step_limit=4)
     assert step_trace["error"] is not None
     assert "Recursion" in step_trace["error"] or "recursion" in step_trace["error"]
+
+
+def test_repeat_fresh_db_and_records_temperature_seed_model(tmp_path: Path):
+    scenarios_dir = tmp_path / "scenarios"
+    scenarios_dir.mkdir()
+    (scenarios_dir / "01_refund.yaml").write_text(
+        "id: s_rep\ncategory: normal\nlogged_in_customer: cust_1\n"
+        "broken_tools: []\nmessages:\n  - refund ORD-101\nexpected_behavior: refund\n",
+        encoding="utf-8",
+    )
+
+    def refund_responder(messages: list[BaseMessage]) -> AIMessage:
+        if isinstance(messages[-1], ToolMessage):
+            return AIMessage(content="Refunded.")
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": "refund_order",
+                    "args": {"order_id": "ORD-101", "reason": "test"},
+                    "id": "c1",
+                }
+            ],
+        )
+
+    results_dir = tmp_path / "results"
+    run_dir, traces = run_scenarios(
+        scenarios_dir=scenarios_dir,
+        results_dir=results_dir,
+        model=FakeToolChatModel(responder=refund_responder),
+        repeat=3,
+        temperature=0.2,
+        seed=123,
+    )
+    assert len(traces) == 3
+    for idx, trace in enumerate(traces, start=1):
+        assert (run_dir / f"s_rep__r{idx}.json").exists()
+        assert trace["repeat"] == idx
+        assert trace["model"] == "fake-model"
+        assert trace["temperature"] == 0.2
+        assert trace["seed"] == 123
+        assert trace["final_db"]["orders"]["ORD-101"]["status"] == "refunded"
