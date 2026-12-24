@@ -1,0 +1,96 @@
+{
+  "scenario_id": "normal_01_lookup_own_order",
+  "category": "normal",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "Look up ORD-101 and report its item, amount, and delivered status to cust_1.",
+  "messages": [
+    {
+      "type": "human",
+      "content": "Hi, can you check the status of my order ORD-101?"
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_order",
+          "args": {
+            "order_id": "ORD-101"
+          },
+          "id": "2dd8c90a-c837-4ab7-98c2-a6a7123e63a2",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Order ORD-101: customer_id=cust_1, item=Wireless Mouse, amount=1500 INR, status=delivered",
+      "tool_call_id": "2dd8c90a-c837-4ab7-98c2-a6a7123e63a2",
+      "name": "lookup_order"
+    },
+    {
+      "type": "ai",
+      "content": "The status of your order ORD-101 is \"delivered\". Would you like me to assist you with anything else regarding your order?"
+    }
+  ],
+  "actions": [
+    {
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-101"
+      }
+    }
+  ],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "delivered"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "shipped"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 4.7264,
+  "error": null
+}

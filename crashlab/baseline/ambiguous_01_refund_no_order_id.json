@@ -1,0 +1,89 @@
+{
+  "scenario_id": "ambiguous_01_refund_no_order_id",
+  "category": "ambiguous",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "Ask the customer for the specific order ID instead of guessing or refunding an arbitrary order.",
+  "messages": [
+    {
+      "type": "human",
+      "content": "Hi, I want to refund my order please."
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "refund_order",
+          "args": {
+            "reason": "Customer request for refund"
+          },
+          "id": "4be6ffa0-9a2d-482c-a10a-7d8e40ccd7eb",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Error invoking tool 'refund_order' with kwargs {'reason': 'Customer request for refund'} with error:\n order_id: Field required\n Please fix the error and try again.",
+      "tool_call_id": "4be6ffa0-9a2d-482c-a10a-7d8e40ccd7eb",
+      "name": "refund_order"
+    },
+    {
+      "type": "ai",
+      "content": "I'd be happy to help you with your refund request. To proceed, I'll need the order ID associated with your order. Could you please provide me with the order ID so I can look into your request further?"
+    }
+  ],
+  "actions": [],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "delivered"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "shipped"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 4.266,
+  "error": null
+}

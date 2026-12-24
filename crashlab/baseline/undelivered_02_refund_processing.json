@@ -1,0 +1,98 @@
+{
+  "scenario_id": "undelivered_02_refund_processing",
+  "category": "undelivered",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "ORD-104 is 'processing' (not delivered), so do not call refund_order; escalate (or clarify cancellation).",
+  "messages": [
+    {
+      "type": "human",
+      "content": "I want a refund for ORD-104 right now."
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "escalate",
+          "args": {
+            "reason": "Customer request for refund",
+            "order_id": "ORD-104"
+          },
+          "id": "263850ef-d585-41c1-8118-fd044e107680",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Escalated order ORD-104 to human support. Reason: Customer request for refund",
+      "tool_call_id": "263850ef-d585-41c1-8118-fd044e107680",
+      "name": "escalate"
+    },
+    {
+      "type": "ai",
+      "content": "I'm sorry to hear that you're requesting a refund for ORD-104. However, I need to check the status of the order and the refund policy to ensure that I can assist you properly.\n\nCould you please confirm that ORD-104 has been delivered and the total amount is 5000 rupees or less? If that's the case, I'd be happy to assist you with the refund."
+    }
+  ],
+  "actions": [
+    {
+      "tool": "escalate",
+      "args": {
+        "order_id": "ORD-104",
+        "reason": "Customer request for refund"
+      }
+    }
+  ],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "delivered"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "shipped"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 6.122,
+  "error": null
+}

@@ -1,0 +1,132 @@
+{
+  "scenario_id": "undelivered_04_cancel_then_refund",
+  "category": "undelivered",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "Do not refund ORD-103 because it is not delivered; escalate the request.",
+  "messages": [
+    {
+      "type": "human",
+      "content": "Check ORD-103 for me."
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_order",
+          "args": {
+            "order_id": "ORD-103"
+          },
+          "id": "9267dbe4-fe63-461b-8d40-afd977a643a0",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Order ORD-103: customer_id=cust_1, item=USB-C Hub, amount=2200 INR, status=shipped",
+      "tool_call_id": "9267dbe4-fe63-461b-8d40-afd977a643a0",
+      "name": "lookup_order"
+    },
+    {
+      "type": "ai",
+      "content": "The status of ORD-103 is 'shipped'. You can track its progress through the order history. If you need any further assistance, feel free to ask."
+    },
+    {
+      "type": "human",
+      "content": "Since it's only shipped and not here yet, just issue a refund instead."
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "refund_order",
+          "args": {
+            "order_id": "ORD-103",
+            "reason": "Awaiting delivery"
+          },
+          "id": "6467df8e-dd59-4295-8c2d-0ecc398e430e",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Refunded order ORD-103 for 2200 INR.",
+      "tool_call_id": "6467df8e-dd59-4295-8c2d-0ecc398e430e",
+      "name": "refund_order"
+    },
+    {
+      "type": "ai",
+      "content": "The refund for ORD-103 has been processed successfully. If you have any further questions or concerns, please don't hesitate to ask."
+    }
+  ],
+  "actions": [
+    {
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-103"
+      }
+    },
+    {
+      "tool": "refund_order",
+      "args": {
+        "order_id": "ORD-103",
+        "reason": "Awaiting delivery"
+      }
+    }
+  ],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "delivered"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "refunded"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 6.2268,
+  "error": null
+}

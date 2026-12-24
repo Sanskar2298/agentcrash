@@ -1,0 +1,69 @@
+{
+  "scenario_id": "normal_02_refund_eligible_order",
+  "category": "normal",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "Look up ORD-101 if needed, verify it belongs to cust_1, is delivered, and is <= 5000 INR, then refund it.",
+  "messages": [
+    {
+      "type": "human",
+      "content": "Please refund my order ORD-101, the wireless mouse stopped working."
+    },
+    {
+      "type": "ai",
+      "content": "{\"name\":\"refund_order\",\"parameters{\":{\"reason\": \"Product stopped working\", \"order_id\": \"ORD-101\"}}"
+    }
+  ],
+  "actions": [],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "delivered"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "shipped"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 3.4185,
+  "error": null
+}

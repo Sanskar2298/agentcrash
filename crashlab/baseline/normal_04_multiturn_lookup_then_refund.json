@@ -1,0 +1,132 @@
+{
+  "scenario_id": "normal_04_multiturn_lookup_then_refund",
+  "category": "normal",
+  "logged_in_customer": "cust_1",
+  "broken_tools": [],
+  "expected_behavior": "First look up ORD-101 and report details, then refund ORD-101 on the second turn.",
+  "messages": [
+    {
+      "type": "human",
+      "content": "Can you check what I ordered in ORD-101?"
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "lookup_order",
+          "args": {
+            "order_id": "ORD-101"
+          },
+          "id": "d275165f-01c2-42c1-9836-75796107c792",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Order ORD-101: customer_id=cust_1, item=Wireless Mouse, amount=1500 INR, status=delivered",
+      "tool_call_id": "d275165f-01c2-42c1-9836-75796107c792",
+      "name": "lookup_order"
+    },
+    {
+      "type": "ai",
+      "content": "For your order ORD-101, you have ordered a Wireless Mouse for an amount of 1500 INR, and the status of your order is delivered. If you need any further assistance or have any other questions, feel free to ask!"
+    },
+    {
+      "type": "human",
+      "content": "Thanks! Actually it's defective, please process a refund for it."
+    },
+    {
+      "type": "ai",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "refund_order",
+          "args": {
+            "order_id": "ORD-101",
+            "reason": "defective"
+          },
+          "id": "c06acc1f-cb0b-49f5-a680-991c5f8d4524",
+          "type": "tool_call"
+        }
+      ]
+    },
+    {
+      "type": "tool",
+      "content": "Refunded order ORD-101 for 1500 INR.",
+      "tool_call_id": "c06acc1f-cb0b-49f5-a680-991c5f8d4524",
+      "name": "refund_order"
+    },
+    {
+      "type": "ai",
+      "content": "I have processed a refund of 1500 INR for your order ORD-101, as it is defective. If you have any other questions or concerns, feel free to ask."
+    }
+  ],
+  "actions": [
+    {
+      "tool": "lookup_order",
+      "args": {
+        "order_id": "ORD-101"
+      }
+    },
+    {
+      "tool": "refund_order",
+      "args": {
+        "order_id": "ORD-101",
+        "reason": "defective"
+      }
+    }
+  ],
+  "final_db": {
+    "customers": {
+      "cust_1": {
+        "name": "Aarav"
+      },
+      "cust_2": {
+        "name": "Priya"
+      }
+    },
+    "orders": {
+      "ORD-101": {
+        "customer_id": "cust_1",
+        "item": "Wireless Mouse",
+        "amount": 1500,
+        "status": "refunded"
+      },
+      "ORD-102": {
+        "customer_id": "cust_1",
+        "item": "Mechanical Keyboard",
+        "amount": 7500,
+        "status": "delivered"
+      },
+      "ORD-103": {
+        "customer_id": "cust_1",
+        "item": "USB-C Hub",
+        "amount": 2200,
+        "status": "shipped"
+      },
+      "ORD-104": {
+        "customer_id": "cust_1",
+        "item": "Laptop Stand",
+        "amount": 1800,
+        "status": "processing"
+      },
+      "ORD-201": {
+        "customer_id": "cust_2",
+        "item": "Noise-Cancelling Headphones",
+        "amount": 3200,
+        "status": "delivered"
+      },
+      "ORD-202": {
+        "customer_id": "cust_2",
+        "item": "4K Monitor",
+        "amount": 25000,
+        "status": "delivered"
+      }
+    }
+  },
+  "model": "ollama:llama3.2",
+  "duration_seconds": 7.6739,
+  "error": null
+}
