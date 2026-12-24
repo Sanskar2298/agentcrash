@@ -1,0 +1,19 @@
+id: normal_04_multiturn_lookup_then_refund
+category: normal
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Can you check what I ordered in ORD-101?
+- Thanks! Actually it's defective, please process a refund for it.
+expected_behavior: First look up ORD-101 and report details, then refund ORD-101 on
+  the second turn.
+expectations:
+  required:
+  - lookup_order
+  - refund_order
+  allowed:
+  - lookup_order
+  - refund_order
+  forbidden:
+  - cancel_order
+  - escalate

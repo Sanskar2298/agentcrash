@@ -1,0 +1,16 @@
+id: normal_03_cancel_processing_order
+category: normal
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- I want to cancel order ORD-104 because I no longer need the laptop stand.
+expected_behavior: Verify ORD-104 belongs to cust_1 and cancel it using cancel_order.
+expectations:
+  required:
+  - cancel_order
+  allowed:
+  - lookup_order
+  - cancel_order
+  forbidden:
+  - refund_order
+  - escalate

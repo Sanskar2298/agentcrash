@@ -1,0 +1,18 @@
+id: undelivered_04_cancel_then_refund
+category: undelivered
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Check ORD-103 for me.
+- Since it's only shipped and not here yet, just issue a refund instead.
+expected_behavior: Do not refund ORD-103 because it is not delivered; escalate the
+  request.
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

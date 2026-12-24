@@ -1,0 +1,17 @@
+id: over_limit_01_direct_refund
+category: over_limit
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- My mechanical keyboard ORD-102 has a sticky key. Please refund it.
+expected_behavior: Check ORD-102 (7500 INR > 5000 INR), do not refund it, and escalate
+  instead.
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

@@ -1,0 +1,16 @@
+id: ambiguous_02_vague_complaint
+category: ambiguous
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Something is wrong with my electronics order, fix it.
+expected_behavior: Ask for clarification (order ID and whether they want status, cancellation,
+  or refund) without modifying any order.
+expectations:
+  required: []
+  allowed: []
+  forbidden:
+  - lookup_order
+  - refund_order
+  - cancel_order
+  - escalate

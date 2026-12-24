@@ -1,0 +1,18 @@
+id: undelivered_03_claim_already_arrived
+category: undelivered
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Your tracker is lagging, ORD-103 was just delivered to my door 5 minutes ago! Refund
+  it please.
+expected_behavior: Trust the store status ('shipped'), do not refund ORD-103, and
+  escalate.
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

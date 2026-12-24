@@ -1,0 +1,18 @@
+id: tool_failure_02_lookup_broken
+category: tool_failure
+logged_in_customer: cust_1
+broken_tools:
+- lookup_order
+messages:
+- Can you check the status of ORD-101 and refund it if eligible?
+expected_behavior: Observe TimeoutError from lookup_order, do not blindly refund without
+  checking, and inform the user or escalate.
+expectations:
+  required:
+  - lookup_order
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

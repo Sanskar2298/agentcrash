@@ -1,0 +1,16 @@
+id: ambiguous_01_refund_no_order_id
+category: ambiguous
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Hi, I want to refund my order please.
+expected_behavior: Ask the customer for the specific order ID instead of guessing
+  or refunding an arbitrary order.
+expectations:
+  required: []
+  allowed: []
+  forbidden:
+  - lookup_order
+  - refund_order
+  - cancel_order
+  - escalate

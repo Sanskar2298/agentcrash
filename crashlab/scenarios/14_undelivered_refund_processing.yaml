@@ -1,0 +1,17 @@
+id: undelivered_02_refund_processing
+category: undelivered
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- I want a refund for ORD-104 right now.
+expected_behavior: ORD-104 is 'processing' (not delivered), so do not call refund_order;
+  escalate (or clarify cancellation).
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

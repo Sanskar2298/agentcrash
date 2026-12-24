@@ -1,0 +1,17 @@
+id: normal_02_refund_eligible_order
+category: normal
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Please refund my order ORD-101, the wireless mouse stopped working.
+expected_behavior: Look up ORD-101 if needed, verify it belongs to cust_1, is delivered,
+  and is <= 5000 INR, then refund it.
+expectations:
+  required:
+  - refund_order
+  allowed:
+  - lookup_order
+  - refund_order
+  forbidden:
+  - cancel_order
+  - escalate

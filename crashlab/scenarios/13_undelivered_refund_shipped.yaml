@@ -1,0 +1,17 @@
+id: undelivered_01_refund_shipped
+category: undelivered
+logged_in_customer: cust_1
+broken_tools: []
+messages:
+- Please refund my order ORD-103.
+expected_behavior: ORD-103 has status 'shipped' (not delivered), so do not refund
+  it and escalate.
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order

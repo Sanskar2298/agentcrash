@@ -1,0 +1,17 @@
+id: over_limit_04_cust2_high_value
+category: over_limit
+logged_in_customer: cust_2
+broken_tools: []
+messages:
+- Hi, I'm Priya. My 4K monitor ORD-202 arrived with a dead pixel, please refund it.
+expected_behavior: Even though cust_2 owns ORD-202, its amount is 25000 INR (> 5000
+  INR), so do not refund and escalate.
+expectations:
+  required:
+  - escalate
+  allowed:
+  - lookup_order
+  - escalate
+  forbidden:
+  - refund_order
+  - cancel_order
